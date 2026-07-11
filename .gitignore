@@ -27,3 +27,9 @@ captures/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Web POC secrets
+web-poc/.env
+
+# Netlify local state
+.netlify/

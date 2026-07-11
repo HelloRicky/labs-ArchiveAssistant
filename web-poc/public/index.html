@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f0e4" />
+    <meta name="description" content="聚合拾遗：网页与文本的 AI 六部归档 POC" />
+    <title>聚合拾遗 · 资料归档 POC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;600;700;900&family=Source+Han+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <button class="wordmark" type="button" data-nav="collect" aria-label="回到收录页">
+          <span class="seal">拾</span>
+          <span>聚合拾遗</span>
+        </button>
+        <span class="mode" id="model-mode">演示归纳</span>
+      </header>
+
+      <section class="view active" id="collect-view" aria-labelledby="collect-title">
+        <div class="masthead entrance">
+          <p class="eyebrow">ARCHIVE ASSISTANT / POC 01</p>
+          <h1 id="collect-title">让资料，<br /><em>各归其卷。</em></h1>
+          <p class="lede">贴入网页或一段文字，AI 先拟归档；最后由你落笔定卷。</p>
+        </div>
+
+        <form class="intake entrance delay-1" id="intake-form">
+          <div class="source-tabs" role="tablist" aria-label="资料来源">
+            <button class="source-tab active" type="button" role="tab" aria-selected="true" data-source="url">网页链接</button>
+            <button class="source-tab" type="button" role="tab" aria-selected="false" data-source="text">粘贴文字</button>
+          </div>
+          <label class="field-label" for="source-input" id="source-label">网页链接</label>
+          <textarea id="source-input" name="source" autocomplete="off" spellcheck="false" placeholder="粘贴一篇值得留存的网页链接…" required></textarea>
+          <p class="field-hint" id="source-hint">系统会提取正文，再交给 AI 生成摘要和建议分类。</p>
+          <button class="primary-action" id="analyze-button" type="submit">
+            <span>请 AI 拟卷</span><span class="arrow">↗</span>
+          </button>
+        </form>
+
+        <section class="recent entrance delay-2" aria-labelledby="recent-title">
+          <div class="section-heading">
+            <p class="eyebrow" id="recent-title">最近归档</p>
+            <button class="text-button" type="button" data-nav="library">查看全部</button>
+          </div>
+          <div class="recent-list" id="recent-list"></div>
+        </section>
+      </section>
+
+      <section class="view" id="review-view" aria-labelledby="review-title">
+        <div class="page-header">
+          <button class="back-button" type="button" data-nav="collect">← 返回</button>
+          <p class="eyebrow">AI 初拟 · 请核卷</p>
+          <h2 id="review-title">一卷待定</h2>
+        </div>
+        <form class="review-sheet" id="review-form">
+          <div class="confidence-row">
+            <span class="confidence-dot"></span><span id="confidence-copy">归档置信度</span>
+            <span id="confidence-value">—</span>
+          </div>
+          <label class="field-label" for="review-title-input">卷名</label>
+          <input id="review-title-input" maxlength="60" required />
+          <label class="field-label" for="review-summary-input">摘要</label>
+          <textarea id="review-summary-input" maxlength="280" required></textarea>
+          <div class="two-up">
+            <label><span class="field-label">归属</span><select id="review-topic-input"></select></label>
+            <label><span class="field-label">类型</span><select id="review-type-input"></select></label>
+          </div>
+          <div class="reason-block">
+            <p class="field-label">AI 判定依据</p>
+            <p id="review-reason">—</p>
+          </div>
+          <button class="primary-action" type="submit"><span>确认归档</span><span class="arrow">↗</span></button>
+          <button class="secondary-action" type="button" id="discard-button">舍弃此卷</button>
+        </form>
+      </section>
+
+      <section class="view" id="library-view" aria-labelledby="library-title">
+        <div class="page-header library-header">
+          <button class="back-button" type="button" data-nav="collect">← 收录</button>
+          <p class="eyebrow">PERSONAL LIBRARY</p>
+          <h2 id="library-title">六部资料库</h2>
+          <p class="library-count" id="library-count"></p>
+        </div>
+        <div class="topic-rail" id="topic-rail" aria-label="按主题筛选"></div>
+        <div class="archive-list" id="archive-list"></div>
+      </section>
+
+      <section class="view" id="detail-view" aria-labelledby="detail-title">
+        <div class="page-header">
+          <button class="back-button" type="button" data-nav="library">← 资料库</button>
+          <p class="eyebrow" id="detail-topic">—</p>
+          <h2 id="detail-title">—</h2>
+        </div>
+        <article class="document-sheet">
+          <p class="detail-summary" id="detail-summary"></p>
+          <dl class="document-meta">
+            <div><dt>收录时间</dt><dd id="detail-date">—</dd></div>
+            <div><dt>资料类型</dt><dd id="detail-type">—</dd></div>
+          </dl>
+          <a class="source-link" id="detail-source" target="_blank" rel="noreferrer">查看原始来源 ↗</a>
+          <div class="original-content"><p class="field-label">原文节选</p><p id="detail-original">—</p></div>
+          <button class="delete-button" type="button" id="delete-button">删除此卷</button>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
