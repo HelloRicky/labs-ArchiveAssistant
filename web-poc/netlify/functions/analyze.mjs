@@ -98,10 +98,20 @@ function decodeEntities(value) {
 }
 
 function isModelConfigured() { return Boolean(process.env.AI_BASE_URL && process.env.AI_API_KEY && process.env.AI_MODEL); }
+function aiProvider() { return (process.env.AI_PROVIDER || "openai-compatible").trim().toLowerCase(); }
 
 async function modelSummarize(material) {
   const baseUrl = process.env.AI_BASE_URL.replace(/\/$/, "");
   const prompt = `你是“聚合拾遗”的资料归档员。请仅依据给出的资料，为个人知识库拟定一条中文归档记录。\n返回严格 JSON，不要 Markdown：\n{"title":"不超过30字","summary":"不超过110字","topicId":"officials|treasury|rites|military|justice|works","contentType":"WEB_ARTICLE|NOTE|DOCUMENT","confidence":0到1的小数,"reason":"不超过60字的分类依据"}\n六部含义：officials=人物、组织、职业和人事；treasury=金钱、商业、资产、预算；rites=文化、教育、规范、活动；military=安全、战略、技术竞争；justice=法律、合规、风险、审计；works=工程、产品、设计、科研和工具。\n资料来源标题：${material.sourceTitle}\n资料内容：\n${material.modelText}`;
+  const content = aiProvider() === "anthropic"
+    ? await sendAnthropicRequest(baseUrl, prompt)
+    : await sendOpenAiCompatibleRequest(baseUrl, prompt);
+  let result;
+  try { result = JSON.parse(extractJsonObject(content)); } catch { throw httpError(502, "在线模型返回格式无法解析"); }
+  return normalizeModelResult(result, material);
+}
+
+async function sendOpenAiCompatibleRequest(baseUrl, prompt) {
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     signal: AbortSignal.timeout(40_000),
@@ -111,9 +121,29 @@ async function modelSummarize(material) {
   if (!response.ok) throw httpError(502, `在线模型请求失败（HTTP ${response.status}）`);
   const content = (await response.json())?.choices?.[0]?.message?.content;
   if (typeof content !== "string") throw httpError(502, "在线模型没有返回可用内容");
-  let result;
-  try { result = JSON.parse(extractJsonObject(content)); } catch { throw httpError(502, "在线模型返回格式无法解析"); }
-  return normalizeModelResult(result, material);
+  return content;
+}
+
+async function sendAnthropicRequest(baseUrl, prompt) {
+  const response = await fetch(`${baseUrl}/v1/messages`, {
+    method: "POST",
+    signal: AbortSignal.timeout(40_000),
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": process.env.AI_API_KEY,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model: process.env.AI_MODEL,
+      max_tokens: 700,
+      temperature: 0.2,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  });
+  if (!response.ok) throw httpError(502, `Claude 请求失败（HTTP ${response.status}）`);
+  const content = (await response.json())?.content?.filter((block) => block.type === "text").map((block) => block.text).join("\n");
+  if (!content) throw httpError(502, "Claude 没有返回可用文本");
+  return content;
 }
 
 function extractJsonObject(content) { return content.match(/\{[\s\S]*\}/)?.[0] || ""; }

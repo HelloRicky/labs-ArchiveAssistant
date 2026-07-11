@@ -230,7 +230,7 @@ async function loadHealth() {
   try {
     const response = await fetch("/api/health");
     const data = await response.json();
-    $("#model-mode").textContent = data.configured ? "在线模型已连接" : "演示归纳";
+    $("#model-mode").textContent = data.configured ? (data.provider === "anthropic" ? "Claude 已连接" : "在线模型已连接") : "演示归纳";
   } catch {
     $("#model-mode").textContent = "离线预览";
   }

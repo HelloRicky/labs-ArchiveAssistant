@@ -10,7 +10,7 @@ cp .env.example .env
 npm run dev
 ```
 
-未配置 `AI_API_KEY` 时，应用使用本地演示归纳器，因此可以先验证界面与人工确认流程。配置 API 后，服务端会调用兼容 OpenAI Chat Completions 的接口；API Key 不会发送给浏览器。
+未配置 `AI_API_KEY` 时，应用使用本地演示归纳器，因此可以先验证界面与人工确认流程。配置 API 后，服务端会调用在线模型；API Key 不会发送给浏览器。
 
 ## 在 iPhone / iPad 打开
 
@@ -33,8 +33,22 @@ npm run dev
 
 在 Netlify 项目环境变量中设置以下值即可启用真实在线模型：
 
+- `AI_PROVIDER`：`anthropic` 或 `openai-compatible`
 - `AI_BASE_URL`
 - `AI_API_KEY`
 - `AI_MODEL`
 
 若没有设置，它仍可正常部署和试用，但会展示“演示归纳”。
+
+### Claude 配置
+
+Claude 使用 Anthropic Messages API，不兼容 OpenAI Chat Completions 的请求格式。使用 Claude 时，请在 Netlify 设置：
+
+```text
+AI_PROVIDER=anthropic
+AI_BASE_URL=https://api.anthropic.com
+AI_API_KEY=你的 Anthropic API Key
+AI_MODEL=claude-sonnet-4-20250514
+```
+
+保存变量后重新部署；`/api/health` 返回 `{"configured":true,"provider":"anthropic"}` 即表示配置已由 Function 读取。

@@ -11,6 +11,7 @@ await loadEnvFile(join(root, ".env"));
 const port = Number(process.env.PORT || 4173);
 const publicDirectory = join(root, "public");
 const modelConfig = {
+  provider: (process.env.AI_PROVIDER || "openai-compatible").trim().toLowerCase(),
   baseUrl: (process.env.AI_BASE_URL || "").replace(/\/$/, ""),
   apiKey: process.env.AI_API_KEY || "",
   model: process.env.AI_MODEL || "",
@@ -47,7 +48,7 @@ server.listen(port, "0.0.0.0", () => {
     .filter((entry) => entry.family === "IPv4" && !entry.internal)
     .map((entry) => `http://${entry.address}:${port}`);
   console.log(lanAddresses.length ? `手机/平板打开: ${lanAddresses.join(" 或 ")}` : "同一 Wi-Fi 的手机/平板：使用此电脑的局域网 IP 加端口访问");
-  console.log(isModelConfigured() ? `在线模型: ${modelConfig.model}` : "在线模型: 未配置（使用演示归纳）");
+  console.log(isModelConfigured() ? `在线模型: ${modelConfig.provider} / ${modelConfig.model}` : "在线模型: 未配置（使用演示归纳）");
 });
 
 function loadEnvFile(path) {
@@ -177,6 +178,16 @@ async function modelSummarize(material) {
 六部含义：officials=人物、组织、职业和人事；treasury=金钱、商业、资产、预算；rites=文化、教育、规范、活动；military=安全、战略、技术竞争；justice=法律、合规、风险、审计；works=工程、产品、设计、科研和工具。
 资料来源标题：${material.sourceTitle}
 资料内容：\n${material.modelText}`;
+  const content =
+    modelConfig.provider === "anthropic"
+      ? await sendAnthropicRequest(prompt)
+      : await sendOpenAiCompatibleRequest(prompt);
+  let result;
+  try { result = JSON.parse(extractJsonObject(content)); } catch { throw httpError(502, "在线模型返回格式无法解析"); }
+  return normalizeModelResult(result, material);
+}
+
+async function sendOpenAiCompatibleRequest(prompt) {
   const response = await fetch(`${modelConfig.baseUrl}/chat/completions`, {
     method: "POST",
     signal: AbortSignal.timeout(40_000),
@@ -192,9 +203,30 @@ async function modelSummarize(material) {
   const payload = await response.json();
   const content = payload?.choices?.[0]?.message?.content;
   if (typeof content !== "string") throw httpError(502, "在线模型没有返回可用内容");
-  let result;
-  try { result = JSON.parse(extractJsonObject(content)); } catch { throw httpError(502, "在线模型返回格式无法解析"); }
-  return normalizeModelResult(result, material);
+  return content;
+}
+
+async function sendAnthropicRequest(prompt) {
+  const response = await fetch(`${modelConfig.baseUrl}/v1/messages`, {
+    method: "POST",
+    signal: AbortSignal.timeout(40_000),
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": modelConfig.apiKey,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model: modelConfig.model,
+      max_tokens: 700,
+      temperature: 0.2,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  });
+  if (!response.ok) throw httpError(502, `Claude 请求失败（HTTP ${response.status}）`);
+  const payload = await response.json();
+  const content = payload?.content?.filter((block) => block.type === "text").map((block) => block.text).join("\n");
+  if (!content) throw httpError(502, "Claude 没有返回可用文本");
+  return content;
 }
 
 function extractJsonObject(content) {

@@ -1,6 +1,7 @@
 export async function handler() {
   const configured = Boolean(process.env.AI_BASE_URL && process.env.AI_API_KEY && process.env.AI_MODEL);
-  return json(200, { configured });
+  const provider = (process.env.AI_PROVIDER || "openai-compatible").trim().toLowerCase();
+  return json(200, { configured, provider: configured ? provider : null });
 }
 
 function json(statusCode, payload) {
