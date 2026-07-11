@@ -141,10 +141,11 @@ async function sendAnthropicRequest(baseUrl, prompt) {
     }),
   });
   if (!response.ok) {
+    const detail = await readProviderError(response);
     const hint = response.status === 404
       ? "请确认 AI_BASE_URL 为 https://api.anthropic.com，且 AI_MODEL 是可用的 Claude 模型。"
       : "请检查 Netlify 中的 Anthropic 配置。";
-    throw httpError(502, `Claude 请求失败（HTTP ${response.status}）。${hint}`);
+    throw httpError(502, `Claude 请求失败（HTTP ${response.status}）。${detail ? `Anthropic：${detail}。` : ""}${hint}`);
   }
   const content = (await response.json())?.content?.filter((block) => block.type === "text").map((block) => block.text).join("\n");
   if (!content) throw httpError(502, "Claude 没有返回可用文本");
@@ -156,6 +157,15 @@ function anthropicMessagesUrl(baseUrl) {
   // This prevents a duplicated /v1/messages path when configuring Netlify.
   const root = baseUrl.replace(/\/+$/, "").replace(/\/v1(?:\/messages)?$/, "");
   return `${root}/v1/messages`;
+}
+
+async function readProviderError(response) {
+  try {
+    const payload = await response.json();
+    return cleanText(payload?.error?.message, 220);
+  } catch {
+    return "";
+  }
 }
 
 function extractJsonObject(content) { return content.match(/\{[\s\S]*\}/)?.[0] || ""; }
