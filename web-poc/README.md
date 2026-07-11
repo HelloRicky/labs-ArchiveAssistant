@@ -52,4 +52,6 @@ AI_API_KEY=你的 Anthropic API Key
 AI_MODEL=claude-sonnet-4-20250514
 ```
 
+`AI_BASE_URL` 推荐填写 API 根地址 `https://api.anthropic.com`；程序也会兼容误填为 `https://api.anthropic.com/v1` 的情况。修改环境变量后，在 Netlify 的 **Deploys** 中触发一次重新部署。
+
 保存变量后重新部署；`/api/health` 返回 `{"configured":true,"provider":"anthropic"}` 即表示配置已由 Function 读取。
