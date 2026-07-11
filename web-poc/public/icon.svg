@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="56" fill="#f6f0e4"/>
+  <rect x="45" y="45" width="166" height="166" rx="8" fill="#a62b23" transform="rotate(-5 128 128)"/>
+  <text x="128" y="171" text-anchor="middle" font-size="116" font-family="serif" font-weight="700" fill="#fff8e9">拾</text>
+</svg>

@@ -6,6 +6,6 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check public/app.js && node --check netlify/functions/analyze.mjs && node --check netlify/functions/health.mjs"
+    "check": "node --check server.mjs && node --check public/app.js && node --check public/service-worker.js && node --check netlify/functions/analyze.mjs && node --check netlify/functions/health.mjs"
   }
 }

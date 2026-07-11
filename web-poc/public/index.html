@@ -4,110 +4,121 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f0e4" />
-    <meta name="description" content="聚合拾遗：网页与文本的 AI 六部归档 POC" />
-    <title>聚合拾遗 · 资料归档 POC</title>
+    <meta name="description" content="聚合拾遗：个人资料归档与 AI 整理工作台" />
+    <title>聚合拾遗 · 个人档案室</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Serif+SC:wght@500;600;700;900&family=Source+Han+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main class="app-shell">
-      <header class="topbar">
-        <button class="wordmark" type="button" data-nav="collect" aria-label="回到收录页">
-          <span class="seal">拾</span>
-          <span>聚合拾遗</span>
+    <div class="app-frame">
+      <aside class="sidebar" aria-label="主导航">
+        <button class="brand" type="button" data-view="inbox" aria-label="回到收录台">
+          <span class="seal">拾</span><span class="brand-copy"><strong>聚合拾遗</strong><small>PERSONAL ARCHIVE</small></span>
         </button>
-        <span class="mode" id="model-mode">演示归纳</span>
-      </header>
-
-      <section class="view active" id="collect-view" aria-labelledby="collect-title">
-        <div class="masthead entrance">
-          <p class="eyebrow">ARCHIVE ASSISTANT / POC 01</p>
-          <h1 id="collect-title">让资料，<br /><em>各归其卷。</em></h1>
-          <p class="lede">贴入网页或一段文字，AI 先拟归档；最后由你落笔定卷。</p>
+        <nav class="main-nav" aria-label="工作台">
+          <button class="nav-item active" type="button" data-view="inbox"><span>01</span>收录台</button>
+          <button class="nav-item" type="button" data-view="library"><span>02</span>资料库</button>
+          <button class="nav-item" type="button" data-view="settings"><span>03</span>设置与备份</button>
+        </nav>
+        <div class="sidebar-foot">
+          <span class="status-dot" id="sidebar-status-dot"></span><span id="sidebar-status">正在检查 AI</span>
+          <p>Alpha · 本地优先</p>
         </div>
+      </aside>
 
-        <form class="intake entrance delay-1" id="intake-form">
-          <div class="source-tabs" role="tablist" aria-label="资料来源">
-            <button class="source-tab active" type="button" role="tab" aria-selected="true" data-source="url">网页链接</button>
-            <button class="source-tab" type="button" role="tab" aria-selected="false" data-source="text">粘贴文字</button>
-          </div>
-          <label class="field-label" for="source-input" id="source-label">网页链接</label>
-          <textarea id="source-input" name="source" autocomplete="off" spellcheck="false" placeholder="粘贴一篇值得留存的网页链接…" required></textarea>
-          <p class="field-hint" id="source-hint">系统会提取正文，再交给 AI 生成摘要和建议分类。</p>
-          <button class="primary-action" id="analyze-button" type="submit">
-            <span>请 AI 拟卷</span><span class="arrow">↗</span>
-          </button>
-        </form>
+      <main class="workspace">
+        <header class="mobile-bar">
+          <button class="brand compact-brand" type="button" data-view="inbox" aria-label="回到收录台"><span class="seal">拾</span><strong>聚合拾遗</strong></button>
+          <button class="model-status" type="button" data-view="settings" id="model-status">检查中</button>
+        </header>
 
-        <section class="recent entrance delay-2" aria-labelledby="recent-title">
-          <div class="section-heading">
-            <p class="eyebrow" id="recent-title">最近归档</p>
-            <button class="text-button" type="button" data-nav="library">查看全部</button>
+        <section class="view active" id="inbox-view" aria-labelledby="inbox-title">
+          <header class="page-intro entrance">
+            <p class="eyebrow">INBOX / 资料进入处</p>
+            <h1 id="inbox-title">收录台</h1>
+            <p>放进一条线索，确认它该归于何处。资料在你的浏览器中保存，随时可导出备份。</p>
+          </header>
+
+          <div class="overview-row entrance delay-1" aria-label="资料概览">
+            <div><span id="stat-total">0</span><small>已归档</small></div>
+            <div><span id="stat-week">0</span><small>本周新增</small></div>
+            <div><span id="stat-topic">—</span><small>最常归属</small></div>
           </div>
-          <div class="recent-list" id="recent-list"></div>
+
+          <form class="intake entrance delay-2" id="intake-form">
+            <div class="intake-head">
+              <div class="source-tabs" role="tablist" aria-label="资料来源">
+                <button class="source-tab active" type="button" role="tab" aria-selected="true" data-source="url">网页链接</button>
+                <button class="source-tab" type="button" role="tab" aria-selected="false" data-source="text">粘贴文字</button>
+              </div>
+              <span class="intake-label" id="intake-provider-label">CLAUDE 归纳</span>
+            </div>
+            <label class="field-label" for="source-input" id="source-label">网页链接</label>
+            <textarea id="source-input" name="source" autocomplete="off" spellcheck="false" placeholder="粘贴一篇值得留存的网页链接…" required></textarea>
+            <div class="intake-foot">
+              <p id="source-hint">系统会提取公开网页正文，再生成摘要与六部建议。</p>
+              <button class="primary-action" id="analyze-button" type="submit"><span>请 AI 拟卷</span><b>↗</b></button>
+            </div>
+          </form>
+
+          <section class="recent-section entrance delay-3" aria-labelledby="recent-title">
+            <div class="section-heading"><div><p class="eyebrow" id="recent-title">最近归档</p><h2>刚刚收入的卷宗</h2></div><button class="text-button" type="button" data-view="library">打开资料库 ↗</button></div>
+            <div class="item-list" id="recent-list"></div>
+          </section>
         </section>
-      </section>
 
-      <section class="view" id="review-view" aria-labelledby="review-title">
-        <div class="page-header">
-          <button class="back-button" type="button" data-nav="collect">← 返回</button>
-          <p class="eyebrow">AI 初拟 · 请核卷</p>
-          <h2 id="review-title">一卷待定</h2>
-        </div>
-        <form class="review-sheet" id="review-form">
-          <div class="confidence-row">
-            <span class="confidence-dot"></span><span id="confidence-copy">归档置信度</span>
-            <span id="confidence-value">—</span>
+        <section class="view" id="review-view" aria-labelledby="review-title">
+          <header class="page-intro compact"><button class="back-button" type="button" data-view="inbox">← 返回收录台</button><p class="eyebrow">AI DRAFT / 人工复核</p><h1 id="review-title">一卷待定</h1></header>
+          <form class="review-sheet" id="review-form">
+            <div class="confidence-row"><span class="status-dot"></span><span id="confidence-copy">归档置信度</span><span id="confidence-value">—</span></div>
+            <div class="source-context" id="review-source-context" hidden></div>
+            <div class="form-grid">
+              <label><span class="field-label">卷名</span><input id="review-title-input" maxlength="60" required /></label>
+              <label><span class="field-label">归属</span><select id="review-topic-input"></select></label>
+              <label class="span-2"><span class="field-label">摘要</span><textarea id="review-summary-input" maxlength="280" required></textarea></label>
+              <label><span class="field-label">资料类型</span><select id="review-type-input"></select></label>
+              <div class="reason-block"><span class="field-label">AI 判定依据</span><p id="review-reason">—</p></div>
+            </div>
+            <div class="form-actions"><button class="primary-action" type="submit"><span>确认归档</span><b>↗</b></button><button class="secondary-action" type="button" id="discard-button">舍弃此次拟卷</button></div>
+          </form>
+        </section>
+
+        <section class="view" id="library-view" aria-labelledby="library-title">
+          <header class="page-intro compact library-intro"><p class="eyebrow">LIBRARY / 可找回的资料</p><h1 id="library-title">资料库</h1><p id="library-count">正在整理卷宗…</p></header>
+          <div class="library-toolbar">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input id="library-search" type="search" placeholder="搜索标题、摘要或原文…" autocomplete="off" /></label>
+            <label class="sort-field"><span class="field-label">排序</span><select id="library-sort"><option value="updated">最近更新</option><option value="created">最新收录</option><option value="title">卷名 A–Z</option></select></label>
           </div>
-          <label class="field-label" for="review-title-input">卷名</label>
-          <input id="review-title-input" maxlength="60" required />
-          <label class="field-label" for="review-summary-input">摘要</label>
-          <textarea id="review-summary-input" maxlength="280" required></textarea>
-          <div class="two-up">
-            <label><span class="field-label">归属</span><select id="review-topic-input"></select></label>
-            <label><span class="field-label">类型</span><select id="review-type-input"></select></label>
+          <div class="topic-rail" id="topic-rail" aria-label="按六部筛选"></div>
+          <div class="item-list library-list" id="archive-list"></div>
+        </section>
+
+        <section class="view" id="detail-view" aria-labelledby="detail-title">
+          <header class="page-intro compact detail-heading"><button class="back-button" type="button" data-view="library">← 返回资料库</button><p class="eyebrow" id="detail-topic">—</p><h1 id="detail-title">—</h1></header>
+          <div id="detail-content"></div>
+        </section>
+
+        <section class="view" id="settings-view" aria-labelledby="settings-title">
+          <header class="page-intro compact"><p class="eyebrow">SETTINGS / 状态与可携带性</p><h1 id="settings-title">设置与备份</h1><p>AI 密钥由 Netlify 环境变量保管；你的归档数据目前只保存在这个浏览器。</p></header>
+          <div class="settings-grid">
+            <section class="settings-section"><p class="eyebrow">AI ENGINE</p><h2>归纳引擎</h2><div class="engine-status" id="settings-ai-status">正在检查服务状态…</div><p class="settings-copy">模型和密钥不会写入浏览器。要更换服务商，请在 Netlify 的 Environment variables 中更新配置后重新部署。</p></section>
+            <section class="settings-section"><p class="eyebrow">YOUR DATA</p><h2>备份与迁移</h2><p class="settings-copy">导出 JSON 作为本地备份；导入会与现有资料按 ID 合并，不会直接覆盖已有资料。</p><div class="settings-actions"><button class="secondary-action strong" type="button" id="export-button">导出资料库</button><label class="secondary-action strong file-action">导入备份<input id="import-input" type="file" accept="application/json" hidden /></label></div><button class="danger-action" type="button" id="clear-button">清空此浏览器中的全部资料</button></section>
+            <section class="settings-section"><p class="eyebrow">INSTALL</p><h2>安装到设备</h2><p class="settings-copy" id="install-copy">可将本工作台安装为独立应用，方便从主屏幕直接进入。</p><button class="secondary-action strong" type="button" id="install-button" disabled>安装应用</button></section>
+            <section class="settings-section roadmap"><p class="eyebrow">NEXT RELEASE</p><h2>通向正式版</h2><ul><li>账户、跨设备同步与私有云端资料库</li><li>PDF、图片 OCR、附件与网页剪藏</li><li>全文检索、标签、批处理与可审计 AI 记录</li></ul></section>
           </div>
-          <div class="reason-block">
-            <p class="field-label">AI 判定依据</p>
-            <p id="review-reason">—</p>
-          </div>
-          <button class="primary-action" type="submit"><span>确认归档</span><span class="arrow">↗</span></button>
-          <button class="secondary-action" type="button" id="discard-button">舍弃此卷</button>
-        </form>
-      </section>
+        </section>
+      </main>
 
-      <section class="view" id="library-view" aria-labelledby="library-title">
-        <div class="page-header library-header">
-          <button class="back-button" type="button" data-nav="collect">← 收录</button>
-          <p class="eyebrow">PERSONAL LIBRARY</p>
-          <h2 id="library-title">六部资料库</h2>
-          <p class="library-count" id="library-count"></p>
-        </div>
-        <div class="topic-rail" id="topic-rail" aria-label="按主题筛选"></div>
-        <div class="archive-list" id="archive-list"></div>
-      </section>
-
-      <section class="view" id="detail-view" aria-labelledby="detail-title">
-        <div class="page-header">
-          <button class="back-button" type="button" data-nav="library">← 资料库</button>
-          <p class="eyebrow" id="detail-topic">—</p>
-          <h2 id="detail-title">—</h2>
-        </div>
-        <article class="document-sheet">
-          <p class="detail-summary" id="detail-summary"></p>
-          <dl class="document-meta">
-            <div><dt>收录时间</dt><dd id="detail-date">—</dd></div>
-            <div><dt>资料类型</dt><dd id="detail-type">—</dd></div>
-          </dl>
-          <a class="source-link" id="detail-source" target="_blank" rel="noreferrer">查看原始来源 ↗</a>
-          <div class="original-content"><p class="field-label">原文节选</p><p id="detail-original">—</p></div>
-          <button class="delete-button" type="button" id="delete-button">删除此卷</button>
-        </article>
-      </section>
-    </main>
-
+      <nav class="mobile-nav" aria-label="主导航">
+        <button class="mobile-nav-item active" type="button" data-view="inbox"><span>＋</span>收录</button>
+        <button class="mobile-nav-item" type="button" data-view="library"><span>⌕</span>资料库</button>
+        <button class="mobile-nav-item" type="button" data-view="settings"><span>◌</span>设置</button>
+      </nav>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/app.js"></script>
   </body>
